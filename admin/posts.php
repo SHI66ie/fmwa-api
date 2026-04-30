@@ -342,16 +342,10 @@ try {
                             <textarea class="form-control" id="postContent" name="content" rows="10"></textarea>
                         </div>
                         
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label for="postStatus" class="form-label">Status *</label>
-                                <select class="form-select" id="postStatus" name="status" required>
-                                    <option value="draft">Draft</option>
-                                    <option value="published">Published</option>
-                                </select>
-                            </div>
+                            <!-- Hidden status field to be set by buttons -->
+                            <input type="hidden" id="postStatus" name="status" value="draft">
                             
-                            <div class="col-md-6 mb-3">
+                            <div class="col-md-12 mb-3">
                                 <label for="postFeaturedImage" class="form-label">Featured Image URL</label>
                                 <input type="text" class="form-control" id="postFeaturedImage" name="featured_image" placeholder="e.g. images/photo.jpg">
                             </div>
@@ -398,7 +392,12 @@ try {
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="button" class="btn btn-gradient" onclick="savePost()">Save Post</button>
+                    <button type="button" class="btn btn-outline-secondary" onclick="savePost('draft')">
+                        <i class="fas fa-save me-1"></i> Save as Draft
+                    </button>
+                    <button type="button" class="btn btn-success-gradient" onclick="savePost('published')">
+                        <i class="fas fa-paper-plane me-1"></i> Publish Post
+                    </button>
                 </div>
             </div>
         </div>
@@ -526,10 +525,15 @@ try {
                                 </div>
                             </div>
                             <div class="d-flex gap-2">
-                                <button class="btn btn-sm btn-outline-primary" onclick="editPost(${post.id})">
+                                ${post.status === 'draft' ? `
+                                    <button class="btn btn-sm btn-outline-success" onclick="quickPublish(${post.id})" title="Publish Now">
+                                        <i class="fas fa-paper-plane"></i>
+                                    </button>
+                                ` : ''}
+                                <button class="btn btn-sm btn-outline-primary" onclick="editPost(${post.id})" title="Edit Post">
                                     <i class="fas fa-edit"></i>
                                 </button>
-                                <button class="btn btn-sm btn-outline-danger" onclick="deletePost(${post.id})">
+                                <button class="btn btn-sm btn-outline-danger" onclick="deletePost(${post.id})" title="Delete Post">
                                     <i class="fas fa-trash"></i>
                                 </button>
                             </div>
@@ -632,7 +636,12 @@ try {
                 });
         }
         
-        function savePost() {
+        function savePost(status) {
+            // Set the status based on which button was clicked
+            if (status) {
+                document.getElementById('postStatus').value = status;
+            }
+            
             const form = document.getElementById('postForm');
             const formData = new FormData(form);
             
@@ -723,6 +732,50 @@ try {
                 console.error('Error:', error);
                 showError('An error occurred while deleting the post');
             });
+        }
+        
+        function quickPublish(id) {
+            if (!confirm('Are you sure you want to publish this draft?')) {
+                return;
+            }
+            
+            // First fetch the post data to ensure we send everything back
+            fetch(`/admin/api/posts.php?id=${id}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        const post = data.data || data.post;
+                        post.status = 'published';
+                        
+                        // Clean up categories
+                        post.categories = post.categories ? post.categories.map(c => c.id || c) : [];
+                        
+                        fetch('/admin/api/posts.php', {
+                            method: 'PUT',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify(post)
+                        })
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.success) {
+                                loadPosts();
+                                showSuccess('Post published successfully!');
+                            } else {
+                                showError(data.message || 'Failed to publish post');
+                            }
+                        })
+                        .catch(error => {
+                            console.error('Error:', error);
+                            showError('An error occurred while publishing the post');
+                        });
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showError('Failed to load post data for publishing');
+                });
         }
         
         function escapeHtml(text) {
