@@ -54,10 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_settings'])) {
         $files_to_process = [
             'minister_photo' => 'minister_image',
             'perm_sec_photo' => 'perm_sec_image',
-            'site_logo_file' => 'site_logo',
-            'carousel_file_1' => 'carousel_image_1',
-            'carousel_file_2' => 'carousel_image_2',
-            'carousel_file_3' => 'carousel_image_3'
+            'site_logo_file' => 'site_logo'
         ];
 
         foreach ($files_to_process as $input_name => $setting_key) {
@@ -97,6 +94,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_settings'])) {
                 ");
                 $stmt->execute([$setting_key, $value]);
             }
+        }
+
+        // 3. Save Hero Carousel Dynamic Array
+        if (isset($_POST['carousel_images'])) {
+            $carousel_images = array_values(array_filter($_POST['carousel_images'], 'trim'));
+            $carousel_json = json_encode($carousel_images);
+            $stmt = $pdo->prepare("
+                INSERT INTO settings (setting_key, setting_value, setting_type) 
+                VALUES ('hero_carousel_images', ?, 'json')
+                ON DUPLICATE KEY UPDATE 
+                setting_value = VALUES(setting_value),
+                updated_at = CURRENT_TIMESTAMP
+            ");
+            $stmt->execute([$carousel_json]);
         }
 
         $pdo->commit();
@@ -361,34 +372,54 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_settings'])) {
                 <!-- Hero Carousel -->
                 <div class="col-12">
                     <div class="card">
-                        <div class="card-header"><i class="fas fa-images me-2"></i> Hero Carousel</div>
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span><i class="fas fa-images me-2"></i> Hero Carousel</span>
+                            <button type="button" class="btn btn-sm btn-outline-success" onclick="addCarouselImage()">
+                                <i class="fas fa-plus"></i> Add Image
+                            </button>
+                        </div>
                         <div class="card-body">
-                            <div class="row">
-                                <?php for ($i = 1; $i <= 3; $i++): ?>
-                                <div class="col-md-4 mb-3">
-                                    <label class="form-label">Carousel Image <?php echo $i; ?></label>
-                                    <?php 
-                                        $default_imgs = [
-                                            1 => 'images/2025_07_11_16_37_IMG_2804.JPG',
-                                            2 => 'images/2025_07_11_16_39_IMG_2805.JPG',
-                                            3 => 'images/2025_07_11_16_40_IMG_2806.JPG'
+                            <div class="row" id="carouselImagesContainer">
+                                <?php 
+                                    $c_imgs_json = get_setting('hero_carousel_images');
+                                    $c_imgs = [];
+                                    if ($c_imgs_json) {
+                                        $c_imgs = json_decode($c_imgs_json, true);
+                                    }
+                                    if (empty($c_imgs)) {
+                                        // Migration from old to new
+                                        $c_imgs = [
+                                            get_setting('carousel_image_1', 'images/2025_07_11_16_37_IMG_2804.JPG'),
+                                            get_setting('carousel_image_2', 'images/2025_07_11_16_39_IMG_2805.JPG'),
+                                            get_setting('carousel_image_3', 'images/2025_07_11_16_40_IMG_2806.JPG')
                                         ];
-                                        $c_img = get_setting('carousel_image_' . $i, $default_imgs[$i]); 
+                                    }
+                                    foreach ($c_imgs as $index => $c_img): 
                                         $c_img_src = (strpos($c_img, 'http') === 0) ? $c_img : '../' . ltrim($c_img, '/');
-                                    ?>
-                                    <div class="mb-2">
-                                        <img src="<?php echo htmlspecialchars($c_img_src); ?>" alt="Carousel <?php echo $i; ?>" style="height: 100px; width: 100%; object-fit: cover; border: 1px solid #ddd; border-radius: 5px;">
-                                    </div>
-                                    <div class="d-flex gap-2 mb-2">
-                                        <input type="file" name="carousel_file_<?php echo $i; ?>" class="form-control" accept="image/*">
-                                        <button type="button" class="btn btn-outline-secondary" onclick="openMediaPicker('carousel_image_<?php echo $i; ?>', 'carousel_preview_<?php echo $i; ?>')">
-                                            <i class="fas fa-images"></i> Library
+                                        $input_id = "carousel_image_" . uniqid();
+                                ?>
+                                <div class="col-md-4 mb-3 carousel-item-box">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <label class="form-label mb-0">Carousel Image</label>
+                                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('.carousel-item-box').remove()">
+                                            <i class="fas fa-trash"></i>
                                         </button>
                                     </div>
-                                    <input type="text" name="carousel_image_<?php echo $i; ?>" id="carousel_image_<?php echo $i; ?>" class="form-control text-muted" style="font-size: 0.8em;" value="<?php echo htmlspecialchars($c_img); ?>">
+                                    <div class="mb-2">
+                                        <img src="<?php echo htmlspecialchars($c_img_src); ?>" style="height: 100px; width: 100%; object-fit: cover; border: 1px solid #ddd; border-radius: 5px;" onerror="this.src='https://via.placeholder.com/300x150?text=No+Preview'">
+                                    </div>
+                                    <div class="d-flex gap-2 mb-2">
+                                        <button type="button" class="btn btn-outline-secondary w-100" onclick="openMediaPicker('<?php echo $input_id; ?>', '')">
+                                            <i class="fas fa-images"></i> Pick from Library
+                                        </button>
+                                    </div>
+                                    <input type="text" name="carousel_images[]" id="<?php echo $input_id; ?>" class="form-control text-muted" style="font-size: 0.8em;" value="<?php echo htmlspecialchars($c_img); ?>" onchange="updatePreview(this)">
                                 </div>
-                                <?php endfor; ?>
+                                <?php endforeach; ?>
                             </div>
+                            <small class="text-muted d-block mt-2">
+                                <i class="fas fa-info-circle me-1"></i> Images will be shown side-by-side (2 at a time) on the homepage. You can drag images in the library and paste URLs directly.
+                            </small>
                         </div>
                     </div>
                 </div>
@@ -768,6 +799,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_settings'])) {
             
             // Close modal
             mediaModal.hide();
+        }
+    </script>
+    <script>
+        function updatePreview(inputElement) {
+            const val = inputElement.value;
+            const src = (val.indexOf('http') === 0) ? val : '../' + val.replace(/^\/+/, '');
+            const img = inputElement.closest('.carousel-item-box').querySelector('img');
+            if(img) img.src = src;
+        }
+
+        function addCarouselImage() {
+            const container = document.getElementById('carouselImagesContainer');
+            const uniqueId = 'carousel_img_' + Math.random().toString(36).substr(2, 9);
+            const html = `
+                <div class="col-md-4 mb-3 carousel-item-box">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <label class="form-label mb-0">Carousel Image</label>
+                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('.carousel-item-box').remove()">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                    <div class="mb-2">
+                        <img src="https://via.placeholder.com/300x150?text=New+Image" style="height: 100px; width: 100%; object-fit: cover; border: 1px solid #ddd; border-radius: 5px;" onerror="this.src='https://via.placeholder.com/300x150?text=No+Preview'">
+                    </div>
+                    <div class="d-flex gap-2 mb-2">
+                        <button type="button" class="btn btn-outline-secondary w-100" onclick="openMediaPicker('${uniqueId}', '')">
+                            <i class="fas fa-images"></i> Pick from Library
+                        </button>
+                    </div>
+                    <input type="text" name="carousel_images[]" id="${uniqueId}" class="form-control text-muted" style="font-size: 0.8em;" placeholder="Enter image URL" onchange="updatePreview(this)">
+                </div>
+            `;
+            container.insertAdjacentHTML('beforeend', html);
         }
     </script>
 </body>

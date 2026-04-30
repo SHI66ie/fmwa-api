@@ -207,30 +207,32 @@ $maintenance_mode = get_setting('maintenance_mode', false);
             <div id="heroCarousel" class="carousel slide">
                 <div class="carousel-inner" aria-live="polite">
                     <?php
-                        $carousel_imgs = [
-                            get_setting('carousel_image_1', 'images/2025_07_11_16_37_IMG_2804.JPG'),
-                            get_setting('carousel_image_2', 'images/2025_07_11_16_39_IMG_2805.JPG'),
-                            get_setting('carousel_image_3', 'images/2025_07_11_16_40_IMG_2806.JPG')
-                        ];
+                        $carousel_imgs_json = get_setting('hero_carousel_images');
+                        $carousel_imgs = [];
+                        if ($carousel_imgs_json) {
+                            $carousel_imgs = json_decode($carousel_imgs_json, true);
+                        }
+                        if (empty($carousel_imgs)) {
+                            $carousel_imgs = [
+                                get_setting('carousel_image_1', 'images/2025_07_11_16_37_IMG_2804.JPG'),
+                                get_setting('carousel_image_2', 'images/2025_07_11_16_39_IMG_2805.JPG'),
+                                get_setting('carousel_image_3', 'images/2025_07_11_16_40_IMG_2806.JPG')
+                            ];
+                        }
+                        
+                        $count = count($carousel_imgs);
+                        for ($i = 0; $i < $count; $i++): 
+                            $img1 = $carousel_imgs[$i];
+                            // If only 1 image, duplicate it. Otherwise, get next image.
+                            $img2 = $count > 1 ? $carousel_imgs[($i + 1) % $count] : $img1;
                     ?>
-                    <div class="carousel-item active">
+                    <div class="carousel-item <?php echo $i === 0 ? 'active' : ''; ?>">
                         <div class="image-container d-flex justify-content-center">
-                            <img src="<?php echo htmlspecialchars($carousel_imgs[0]); ?>" alt="FMWA Event" class="img-fluid me-2 carousel-image">
-                            <img src="<?php echo htmlspecialchars($carousel_imgs[1]); ?>" alt="FMWA Event" class="img-fluid carousel-image">
+                            <img src="<?php echo htmlspecialchars($img1); ?>" alt="FMWA Event" class="img-fluid me-2 carousel-image">
+                            <img src="<?php echo htmlspecialchars($img2); ?>" alt="FMWA Event" class="img-fluid carousel-image">
                         </div>
                     </div>
-                    <div class="carousel-item">
-                        <div class="image-container d-flex justify-content-center">
-                            <img src="<?php echo htmlspecialchars($carousel_imgs[2]); ?>" alt="FMWA Event" class="img-fluid me-2 carousel-image">
-                            <img src="<?php echo htmlspecialchars($carousel_imgs[0]); ?>" alt="FMWA Event" class="img-fluid carousel-image">
-                        </div>
-                    </div>
-                    <div class="carousel-item">
-                        <div class="image-container d-flex justify-content-center">
-                            <img src="<?php echo htmlspecialchars($carousel_imgs[1]); ?>" alt="FMWA Event" class="img-fluid me-2 carousel-image">
-                            <img src="<?php echo htmlspecialchars($carousel_imgs[2]); ?>" alt="FMWA Event" class="img-fluid carousel-image">
-                        </div>
-                    </div>
+                    <?php endfor; ?>
                 </div>
                 <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
                     <span class="carousel-control-prev-icon" aria-hidden="true"></span>
