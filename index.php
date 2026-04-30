@@ -206,22 +206,29 @@ $maintenance_mode = get_setting('maintenance_mode', false);
         <div class="container">
             <div id="heroCarousel" class="carousel slide">
                 <div class="carousel-inner" aria-live="polite">
+                    <?php
+                        $carousel_imgs = [
+                            get_setting('carousel_image_1', 'images/2025_07_11_16_37_IMG_2804.JPG'),
+                            get_setting('carousel_image_2', 'images/2025_07_11_16_39_IMG_2805.JPG'),
+                            get_setting('carousel_image_3', 'images/2025_07_11_16_40_IMG_2806.JPG')
+                        ];
+                    ?>
                     <div class="carousel-item active">
                         <div class="image-container d-flex justify-content-center">
-                            <img src="images/2025_07_11_16_37_IMG_2804.JPG" alt="FMWA Event" class="img-fluid me-2 carousel-image">
-                            <img src="images/2025_07_11_16_39_IMG_2805.JPG" alt="FMWA Event" class="img-fluid carousel-image">
+                            <img src="<?php echo htmlspecialchars($carousel_imgs[0]); ?>" alt="FMWA Event" class="img-fluid me-2 carousel-image">
+                            <img src="<?php echo htmlspecialchars($carousel_imgs[1]); ?>" alt="FMWA Event" class="img-fluid carousel-image">
                         </div>
                     </div>
                     <div class="carousel-item">
                         <div class="image-container d-flex justify-content-center">
-                            <img src="images/2025_07_11_16_40_IMG_2806.JPG" alt="FMWA Event" class="img-fluid me-2 carousel-image">
-                            <img src="images/2025_07_11_16_37_IMG_2804.JPG" alt="FMWA Event" class="img-fluid carousel-image">
+                            <img src="<?php echo htmlspecialchars($carousel_imgs[2]); ?>" alt="FMWA Event" class="img-fluid me-2 carousel-image">
+                            <img src="<?php echo htmlspecialchars($carousel_imgs[0]); ?>" alt="FMWA Event" class="img-fluid carousel-image">
                         </div>
                     </div>
                     <div class="carousel-item">
                         <div class="image-container d-flex justify-content-center">
-                            <img src="images/2025_07_11_16_39_IMG_2805.JPG" alt="FMWA Event" class="img-fluid me-2 carousel-image">
-                            <img src="images/2025_07_11_16_40_IMG_2806.JPG" alt="FMWA Event" class="img-fluid carousel-image">
+                            <img src="<?php echo htmlspecialchars($carousel_imgs[1]); ?>" alt="FMWA Event" class="img-fluid me-2 carousel-image">
+                            <img src="<?php echo htmlspecialchars($carousel_imgs[2]); ?>" alt="FMWA Event" class="img-fluid carousel-image">
                         </div>
                     </div>
                 </div>

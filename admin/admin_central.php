@@ -54,7 +54,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_settings'])) {
         $files_to_process = [
             'minister_photo' => 'minister_image',
             'perm_sec_photo' => 'perm_sec_image',
-            'site_logo_file' => 'site_logo'
+            'site_logo_file' => 'site_logo',
+            'carousel_file_1' => 'carousel_image_1',
+            'carousel_file_2' => 'carousel_image_2',
+            'carousel_file_3' => 'carousel_image_3'
         ];
 
         foreach ($files_to_process as $input_name => $setting_key) {
@@ -350,6 +353,41 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_settings'])) {
                                     <label class="form-label">Footer About Text</label>
                                     <textarea name="footer_about_text" class="form-control" rows="2"><?php echo htmlspecialchars(get_setting('footer_about_text')); ?></textarea>
                                 </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hero Carousel -->
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header"><i class="fas fa-images me-2"></i> Hero Carousel</div>
+                        <div class="card-body">
+                            <div class="row">
+                                <?php for ($i = 1; $i <= 3; $i++): ?>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">Carousel Image <?php echo $i; ?></label>
+                                    <?php 
+                                        $default_imgs = [
+                                            1 => 'images/2025_07_11_16_37_IMG_2804.JPG',
+                                            2 => 'images/2025_07_11_16_39_IMG_2805.JPG',
+                                            3 => 'images/2025_07_11_16_40_IMG_2806.JPG'
+                                        ];
+                                        $c_img = get_setting('carousel_image_' . $i, $default_imgs[$i]); 
+                                        $c_img_src = (strpos($c_img, 'http') === 0) ? $c_img : '../' . ltrim($c_img, '/');
+                                    ?>
+                                    <div class="mb-2">
+                                        <img src="<?php echo htmlspecialchars($c_img_src); ?>" alt="Carousel <?php echo $i; ?>" style="height: 100px; width: 100%; object-fit: cover; border: 1px solid #ddd; border-radius: 5px;">
+                                    </div>
+                                    <div class="d-flex gap-2 mb-2">
+                                        <input type="file" name="carousel_file_<?php echo $i; ?>" class="form-control" accept="image/*">
+                                        <button type="button" class="btn btn-outline-secondary" onclick="openMediaPicker('carousel_image_<?php echo $i; ?>', 'carousel_preview_<?php echo $i; ?>')">
+                                            <i class="fas fa-images"></i> Library
+                                        </button>
+                                    </div>
+                                    <input type="text" name="carousel_image_<?php echo $i; ?>" id="carousel_image_<?php echo $i; ?>" class="form-control text-muted" style="font-size: 0.8em;" value="<?php echo htmlspecialchars($c_img); ?>">
+                                </div>
+                                <?php endfor; ?>
                             </div>
                         </div>
                     </div>
