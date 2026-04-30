@@ -345,11 +345,10 @@ try {
                             <!-- Hidden status field to be set by buttons -->
                             <input type="hidden" id="postStatus" name="status" value="draft">
                             
-                            <div class="col-md-12 mb-3">
+                            <div class="mb-3">
                                 <label for="postFeaturedImage" class="form-label">Featured Image URL</label>
                                 <input type="text" class="form-control" id="postFeaturedImage" name="featured_image" placeholder="e.g. images/photo.jpg">
                             </div>
-                        </div>
                         
                         <!-- Video Attachment -->
                         <div class="mb-3">
