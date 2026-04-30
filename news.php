@@ -208,6 +208,35 @@ try {
                                         <?php echo htmlspecialchars($dateFormatted); ?>
                                     </div>
                                 <?php endif; ?>
+                                
+                                <?php if (!empty($currentPost->video_url)): ?>
+                                    <div class="news-detail-video mb-4 ratio ratio-16x9 bg-dark rounded overflow-hidden">
+                                        <?php if ($currentPost->video_type === 'youtube'): ?>
+                                            <?php 
+                                                // Extract video ID from URL if full URL was pasted
+                                                $vid = $currentPost->video_url;
+                                                if (preg_match('%(?:youtube(?:-nocookie)?\.com/(?:[^/]+/.+/|(?:v|e(?:mbed)?)/|.*[?&]v=)|youtu\.be/)([^"&?/ ]{11})%i', $vid, $match)) {
+                                                    $vid = $match[1];
+                                                }
+                                            ?>
+                                            <iframe src="https://www.youtube.com/embed/<?php echo htmlspecialchars($vid); ?>" 
+                                                    title="YouTube video player" frameborder="0" 
+                                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                                                    allowfullscreen>
+                                            </iframe>
+                                        <?php elseif ($currentPost->video_type === 'embed'): ?>
+                                            <div class="w-100 h-100 d-flex align-items-center justify-content-center">
+                                                <?php echo $currentPost->video_url; ?>
+                                            </div>
+                                        <?php elseif ($currentPost->video_type === 'upload'): ?>
+                                            <video controls class="w-100 h-100" style="object-fit: contain;">
+                                                <source src="<?php echo htmlspecialchars($currentPost->video_url); ?>">
+                                                Your browser does not support the video tag.
+                                            </video>
+                                        <?php endif; ?>
+                                    </div>
+                                <?php endif; ?>
+
                                 <div class="news-detail-content">
                                     <?php echo $currentPost->content; ?>
                                 </div>

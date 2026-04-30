@@ -123,6 +123,8 @@ function handleCreatePost() {
     $excerpt = $input['excerpt'] ?? '';
     $status = $input['status'] ?? 'draft';
     $featured_image = $input['featured_image'] ?? '';
+    $video_url = $input['video_url'] ?? '';
+    $video_type = $input['video_type'] ?? '';
     $categories = $input['categories'] ?? [];
     
     // When publishing, set published_at so the post appears on the public site
@@ -142,8 +144,8 @@ function handleCreatePost() {
     $slug = generateSlug($title);
     
     // Insert post
-    $stmt = $pdo->prepare("INSERT INTO posts (title, slug, content, excerpt, status, featured_image, author_id, published_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())");
-    $stmt->execute([$title, $slug, $content, $excerpt, $status, $featured_image, $user['id'], $publishedAt]);
+    $stmt = $pdo->prepare("INSERT INTO posts (title, slug, content, excerpt, status, featured_image, video_url, video_type, author_id, published_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())");
+    $stmt->execute([$title, $slug, $content, $excerpt, $status, $featured_image, $video_url, $video_type, $user['id'], $publishedAt]);
     
     $postId = $pdo->lastInsertId();
     
@@ -177,6 +179,8 @@ function handleUpdatePost() {
     $excerpt = $input['excerpt'] ?? '';
     $status = $input['status'] ?? 'draft';
     $featured_image = $input['featured_image'] ?? '';
+    $video_url = $input['video_url'] ?? '';
+    $video_type = $input['video_type'] ?? '';
     $categories = $input['categories'] ?? [];
     
     if (empty($title) || empty($content)) {
@@ -194,8 +198,8 @@ function handleUpdatePost() {
     }
     
     // Update post
-    $stmt = $pdo->prepare("UPDATE posts SET title = ?, slug = ?, content = ?, excerpt = ?, status = ?, featured_image = ?, published_at = ?, updated_at = NOW() WHERE id = ?");
-    $stmt->execute([$title, $slug, $content, $excerpt, $status, $featured_image, $publishedAt, $id]);
+    $stmt = $pdo->prepare("UPDATE posts SET title = ?, slug = ?, content = ?, excerpt = ?, status = ?, featured_image = ?, video_url = ?, video_type = ?, published_at = ?, updated_at = NOW() WHERE id = ?");
+    $stmt->execute([$title, $slug, $content, $excerpt, $status, $featured_image, $video_url, $video_type, $publishedAt, $id]);
     
     // Update categories
     $pdo->prepare("DELETE FROM post_categories WHERE post_id = ?")->execute([$id]);

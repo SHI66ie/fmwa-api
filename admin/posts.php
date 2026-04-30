@@ -353,8 +353,30 @@ try {
                             
                             <div class="col-md-6 mb-3">
                                 <label for="postFeaturedImage" class="form-label">Featured Image URL</label>
-                                <input type="text" class="form-control" id="postFeaturedImage" name="featured_image">
+                                <input type="text" class="form-control" id="postFeaturedImage" name="featured_image" placeholder="e.g. images/photo.jpg">
                             </div>
+                        </div>
+                        
+                        <!-- Video Attachment -->
+                        <div class="mb-3">
+                            <label class="form-label"><i class="fas fa-video me-1"></i> Attach Video (Optional)</label>
+                            <div class="row">
+                                <div class="col-md-4 mb-2">
+                                    <select class="form-select" id="postVideoType" onchange="toggleVideoInput()">
+                                        <option value="">No Video</option>
+                                        <option value="youtube">YouTube URL</option>
+                                        <option value="upload">Uploaded Video Path</option>
+                                        <option value="embed">Embed Code (iframe)</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-8 mb-2" id="videoInputWrapper" style="display:none;">
+                                    <input type="text" class="form-control" id="postVideoUrl" name="video_url" placeholder="Paste URL or path here">
+                                    <textarea class="form-control mt-2" id="postVideoEmbed" name="video_embed" rows="3" placeholder="Paste iframe embed code here" style="display:none;"></textarea>
+                                </div>
+                            </div>
+                            <small class="text-muted">
+                                <i class="fas fa-info-circle me-1"></i> YouTube: paste full URL (e.g. https://youtube.com/watch?v=xxx). Upload: paste the file path from Media Library. Embed: paste full iframe code.
+                            </small>
                         </div>
                         
                         <div class="mb-3">
@@ -550,6 +572,12 @@ try {
                 document.getElementById('postContent').value = '';
             }
             
+            // Reset video fields
+            document.getElementById('postVideoType').value = '';
+            document.getElementById('postVideoUrl').value = '';
+            document.getElementById('postVideoEmbed').value = '';
+            toggleVideoInput();
+            
             postModal.show();
         }
         
@@ -578,6 +606,23 @@ try {
                         });
                         
                         document.getElementById('postModalTitle').textContent = 'Edit Post';
+                        
+                        // Set video fields
+                        const videoUrl = post.video_url || '';
+                        const videoType = post.video_type || '';
+                        if (videoType && videoUrl) {
+                            document.getElementById('postVideoType').value = videoType;
+                            toggleVideoInput();
+                            if (videoType === 'embed') {
+                                document.getElementById('postVideoEmbed').value = videoUrl;
+                            } else {
+                                document.getElementById('postVideoUrl').value = videoUrl;
+                            }
+                        } else {
+                            document.getElementById('postVideoType').value = '';
+                            toggleVideoInput();
+                        }
+                        
                         postModal.show();
                     }
                 })
@@ -615,6 +660,19 @@ try {
                 if (key !== 'categories[]') {
                     data[key] = value;
                 }
+            }
+            
+            // Handle video attachment
+            const videoType = document.getElementById('postVideoType').value;
+            if (videoType === 'embed') {
+                data['video_url'] = document.getElementById('postVideoEmbed').value;
+                data['video_type'] = 'embed';
+            } else if (videoType) {
+                data['video_url'] = document.getElementById('postVideoUrl').value;
+                data['video_type'] = videoType;
+            } else {
+                data['video_url'] = '';
+                data['video_type'] = '';
             }
             
             fetch(url, {
@@ -678,7 +736,34 @@ try {
         }
         
         function showError(message) {
-            alert('Error: ' + message); // You can replace this with a better notification system
+            alert('Error: ' + message);
+        }
+        
+        function toggleVideoInput() {
+            const type = document.getElementById('postVideoType').value;
+            const wrapper = document.getElementById('videoInputWrapper');
+            const urlInput = document.getElementById('postVideoUrl');
+            const embedInput = document.getElementById('postVideoEmbed');
+            
+            if (!type) {
+                wrapper.style.display = 'none';
+                urlInput.value = '';
+                embedInput.value = '';
+                return;
+            }
+            
+            wrapper.style.display = 'block';
+            
+            if (type === 'embed') {
+                urlInput.style.display = 'none';
+                embedInput.style.display = 'block';
+                urlInput.value = '';
+            } else {
+                urlInput.style.display = 'block';
+                embedInput.style.display = 'none';
+                embedInput.value = '';
+                urlInput.placeholder = type === 'youtube' ? 'https://www.youtube.com/watch?v=...' : 'uploads/videos/my-video.mp4';
+            }
         }
     </script>
 </body>
