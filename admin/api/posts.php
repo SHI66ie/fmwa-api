@@ -215,9 +215,9 @@ function handleUpdatePost() {
 }
 
 function handleDeletePost() {
-    global $pdo;
+    global $pdo, $input;
     
-    $id = $_GET['id'] ?? null;
+    $id = $input['id'] ?? null;
     
     if (!$id) {
         echo json_encode(['success' => false, 'message' => 'Post ID required']);
