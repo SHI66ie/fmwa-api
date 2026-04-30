@@ -201,50 +201,223 @@ $maintenance_mode = get_setting('maintenance_mode', false);
     </div>
     <?php endif; ?>
     
-    <!-- Hero Section -->
-    <section class="hero-section py-5">
-        <div class="container">
-            <div id="heroCarousel" class="carousel slide">
-                <div class="carousel-inner" aria-live="polite">
-                    <?php
-                        $carousel_imgs_json = get_setting('hero_carousel_images');
-                        $carousel_imgs = [];
-                        if ($carousel_imgs_json) {
-                            $carousel_imgs = json_decode($carousel_imgs_json, true);
-                        }
-                        if (empty($carousel_imgs)) {
-                            $carousel_imgs = [
-                                get_setting('carousel_image_1', 'images/2025_07_11_16_37_IMG_2804.JPG'),
-                                get_setting('carousel_image_2', 'images/2025_07_11_16_39_IMG_2805.JPG'),
-                                get_setting('carousel_image_3', 'images/2025_07_11_16_40_IMG_2806.JPG')
-                            ];
-                        }
-                        
-                        $count = count($carousel_imgs);
-                        for ($i = 0; $i < $count; $i++): 
-                            $img1 = $carousel_imgs[$i];
-                            // If only 1 image, duplicate it. Otherwise, get next image.
-                            $img2 = $count > 1 ? $carousel_imgs[($i + 1) % $count] : $img1;
-                    ?>
-                    <div class="carousel-item <?php echo $i === 0 ? 'active' : ''; ?>">
-                        <div class="image-container d-flex justify-content-center">
-                            <img src="<?php echo htmlspecialchars($img1); ?>" alt="FMWA Event" class="img-fluid me-2 carousel-image">
-                            <img src="<?php echo htmlspecialchars($img2); ?>" alt="FMWA Event" class="img-fluid carousel-image">
-                        </div>
-                    </div>
-                    <?php endfor; ?>
-                </div>
-                <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
-                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                    <span class="visually-hidden">Previous</span>
-                </button>
-                <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
-                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                    <span class="visually-hidden">Next</span>
-                </button>
+    <!-- Hero Carousel Section -->
+    <?php
+        // Safe carousel image loading with full error protection
+        $carousel_imgs = [];
+        try {
+            $carousel_imgs_json = get_setting('hero_carousel_images');
+            if ($carousel_imgs_json) {
+                $decoded = json_decode($carousel_imgs_json, true);
+                if (is_array($decoded)) {
+                    // Filter out empty/null values
+                    $carousel_imgs = array_values(array_filter($decoded, function($v){ return !empty(trim($v)); }));
+                }
+            }
+        } catch (Exception $e) {}
+        
+        if (empty($carousel_imgs)) {
+            $carousel_imgs = [
+                get_setting('carousel_image_1', 'images/2025_07_11_16_37_IMG_2804.JPG'),
+                get_setting('carousel_image_2', 'images/2025_07_11_16_39_IMG_2805.JPG'),
+                get_setting('carousel_image_3', 'images/2025_07_11_16_40_IMG_2806.JPG')
+            ];
+            $carousel_imgs = array_values(array_filter($carousel_imgs, function($v){ return !empty(trim($v)); }));
+        }
+        
+        $carousel_count = count($carousel_imgs);
+    ?>
+    <style>
+        /* ===== MODERN HERO CAROUSEL ===== */
+        .hero-carousel-wrapper {
+            position: relative;
+            width: 100%;
+            margin-top: 80px; /* account for fixed header */
+            overflow: hidden;
+        }
+        
+        #heroCarousel .carousel-item {
+            height: 520px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        @media (max-width: 768px) {
+            #heroCarousel .carousel-item { height: 320px; }
+            .hero-carousel-wrapper { margin-top: 60px; }
+        }
+        
+        .hero-slide-bg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            transform: scale(1.08);
+            transition: transform 6s ease-in-out;
+            filter: brightness(0.82);
+        }
+        
+        #heroCarousel .carousel-item.active .hero-slide-bg {
+            transform: scale(1.0); /* Ken-Burns zoom-out on active */
+        }
+        
+        .hero-slide-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                135deg,
+                rgba(1, 58, 4, 0.55) 0%,
+                rgba(0, 0, 0, 0.30) 50%,
+                rgba(1, 58, 4, 0.65) 100%
+            );
+        }
+        
+        .hero-slide-content {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 30px 50px 40px;
+            background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 100%);
+            color: white;
+            transform: translateY(20px);
+            opacity: 0;
+            transition: all 0.7s ease 0.3s;
+        }
+        
+        #heroCarousel .carousel-item.active .hero-slide-content {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        .hero-badge {
+            display: inline-block;
+            background: rgba(255, 193, 7, 0.9);
+            color: #013a04;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            padding: 4px 14px;
+            border-radius: 20px;
+            margin-bottom: 10px;
+        }
+        
+        .hero-slide-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin: 0;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+            line-height: 1.3;
+        }
+        
+        @media (max-width: 768px) {
+            .hero-slide-content { padding: 16px 20px 24px; }
+            .hero-slide-title { font-size: 1.15rem; }
+        }
+        
+        /* Custom controls */
+        #heroCarousel .carousel-control-prev,
+        #heroCarousel .carousel-control-next {
+            width: 52px;
+            height: 52px;
+            top: 50%;
+            transform: translateY(-50%);
+            bottom: auto;
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(8px);
+            border: 1.5px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            opacity: 0;
+            transition: opacity 0.3s ease, background 0.3s ease;
+        }
+        
+        .hero-carousel-wrapper:hover #heroCarousel .carousel-control-prev,
+        .hero-carousel-wrapper:hover #heroCarousel .carousel-control-next {
+            opacity: 1;
+        }
+        
+        #heroCarousel .carousel-control-prev:hover,
+        #heroCarousel .carousel-control-next:hover {
+            background: rgba(255,255,255,0.3) !important;
+        }
+        
+        #heroCarousel .carousel-control-prev { left: 18px; }
+        #heroCarousel .carousel-control-next { right: 18px; }
+        
+        /* Pill indicator dots */
+        #heroCarousel .carousel-indicators {
+            margin-bottom: 12px;
+            gap: 6px;
+        }
+        
+        #heroCarousel .carousel-indicators [data-bs-target] {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.5);
+            border: none;
+            transition: all 0.3s ease;
+            opacity: 1;
+        }
+        
+        #heroCarousel .carousel-indicators .active {
+            background: #ffc107;
+            width: 28px;
+            border-radius: 5px;
+        }
+        
+        /* Smooth fade transition */
+        #heroCarousel.carousel-fade .carousel-item {
+            opacity: 0;
+            transition: opacity 0.8s ease-in-out;
+        }
+        #heroCarousel.carousel-fade .carousel-item.active { opacity: 1; }
+    </style>
+    
+    <div class="hero-carousel-wrapper">
+        <div id="heroCarousel" class="carousel carousel-fade slide" data-bs-ride="carousel" data-bs-interval="5000">
+            <!-- Indicators -->
+            <?php if ($carousel_count > 1): ?>
+            <div class="carousel-indicators">
+                <?php for ($i = 0; $i < $carousel_count; $i++): ?>
+                <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="<?php echo $i; ?>"
+                    <?php echo $i === 0 ? 'class="active" aria-current="true"' : ''; ?>
+                    aria-label="Slide <?php echo $i + 1; ?>"></button>
+                <?php endfor; ?>
             </div>
+            <?php endif; ?>
+            
+            <div class="carousel-inner">
+                <?php foreach ($carousel_imgs as $idx => $img_src): ?>
+                <div class="carousel-item <?php echo $idx === 0 ? 'active' : ''; ?>">
+                    <img src="<?php echo htmlspecialchars($img_src); ?>"
+                         class="hero-slide-bg"
+                         alt="FMWA Event Image <?php echo $idx + 1; ?>"
+                         onerror="this.src='images/2025_07_11_16_37_IMG_2804.JPG'">
+                    <div class="hero-slide-overlay"></div>
+                    <div class="hero-slide-content">
+                        <span class="hero-badge"><i class="fas fa-star me-1"></i> Official</span>
+                        <h2 class="hero-slide-title">Federal Ministry of Women Affairs</h2>
+                    </div>
+                </div>
+                <?php endforeach; ?>
+            </div>
+            
+            <?php if ($carousel_count > 1): ?>
+            <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Previous</span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Next</span>
+            </button>
+            <?php endif; ?>
         </div>
-    </section>
+    </div>
 
     <!-- Leadership Section -->
     <section class="leadership-section py-5">
@@ -334,50 +507,91 @@ $maintenance_mode = get_setting('maintenance_mode', false);
         </div>
     </section>
 
-    <!-- Quick Links Panel -->
+    <!-- Quick Links / Videos Panel -->
     <section class="quick-links-panel py-4 bg-light">
         <div class="container">
-            <div class="row g-4">
+            <div class="row g-4 align-items-stretch">
+                <?php
+                $all_videos = [];
+                // 1. Fetch from media (uploaded videos)
+                try {
+                    if (isset($pdo)) {
+                        $stmt = $pdo->query("SELECT id, title, file_url as url, mime_type, 'uploaded' as source, created_at FROM media WHERE file_type = 'video' ORDER BY created_at DESC LIMIT 3");
+                        if ($stmt) {
+                            foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+                                $all_videos[] = $row;
+                            }
+                        }
+                    }
+                } catch (Exception $e) {}
+
+                // 2. Fetch from youtube_videos
+                try {
+                    if (isset($pdo)) {
+                        $stmt = $pdo->query("SELECT id, title, video_id as url, 'youtube' as source, created_at FROM youtube_videos ORDER BY created_at DESC LIMIT 3");
+                        if ($stmt) {
+                            foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+                                $all_videos[] = $row;
+                            }
+                        }
+                    }
+                } catch (Exception $e) {}
+
+                // 3. Fetch from embed_videos
+                try {
+                    if (isset($pdo)) {
+                        $stmt = $pdo->query("SELECT id, title, embed_code as url, 'embed' as source, created_at FROM embed_videos ORDER BY created_at DESC LIMIT 3");
+                        if ($stmt) {
+                            foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+                                $all_videos[] = $row;
+                            }
+                        }
+                    }
+                } catch (Exception $e) {}
+
+                // Sort all videos by created_at DESC
+                usort($all_videos, function($a, $b) {
+                    return strtotime($b['created_at']) - strtotime($a['created_at']);
+                });
+
+                $display_videos = array_slice($all_videos, 0, 3);
+                
+                // Fallback to hardcoded videos if none exist in the database
+                if (empty($display_videos)) {
+                    $display_videos = [
+                        ['source' => 'youtube', 'url' => 'bcVwzskL0PI?si=CDbKSdK6RGx4ZHRj', 'title' => 'Latest Announcements Video'],
+                        ['source' => 'youtube', 'url' => 'DDfjkhRuLKA?si=ik_A9beQqziIKpy_', 'title' => 'Upcoming Events Video'],
+                        ['source' => 'youtube', 'url' => 'eq7B3EjqYuU?si=ZrPFc7pMlsN_BekL', 'title' => 'YouTube video player']
+                    ];
+                }
+
+                foreach ($display_videos as $vid):
+                ?>
                 <div class="col-md-4">
-                    <div class="bg-white rounded shadow-sm overflow-hidden">
-                        <div class="ratio ratio-16x9">
-                            <iframe src="https://www.youtube.com/embed/bcVwzskL0PI?si=CDbKSdK6RGx4ZHRj" 
-                                    title="Latest Announcements Video" 
-                                    frameborder="0" 
-                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-                                    allowfullscreen
-                                    class="w-100">
-                            </iframe>
+                    <div class="bg-white rounded shadow-sm overflow-hidden h-100">
+                        <div class="ratio ratio-16x9 h-100 bg-dark">
+                            <?php if ($vid['source'] === 'youtube'): ?>
+                                <iframe src="https://www.youtube.com/embed/<?php echo htmlspecialchars($vid['url']); ?>" 
+                                        title="<?php echo htmlspecialchars($vid['title'] ?? 'YouTube Video'); ?>" 
+                                        frameborder="0" 
+                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                                        allowfullscreen
+                                        class="w-100 h-100">
+                                </iframe>
+                            <?php elseif ($vid['source'] === 'embed'): ?>
+                                <div class="w-100 h-100 d-flex align-items-center justify-content-center">
+                                    <?php echo $vid['url']; /* Raw embed code */ ?>
+                                </div>
+                            <?php elseif ($vid['source'] === 'uploaded'): ?>
+                                <video controls class="w-100 h-100" style="object-fit: cover;" title="<?php echo htmlspecialchars($vid['title'] ?? 'Uploaded Video'); ?>" preload="metadata">
+                                    <source src="<?php echo htmlspecialchars($vid['url']); ?>" type="<?php echo htmlspecialchars($vid['mime_type']); ?>">
+                                    Your browser does not support the video tag.
+                                </video>
+                            <?php endif; ?>
                         </div>
                     </div>
                 </div>
-                <div class="col-md-4">
-                    <div class="bg-white rounded shadow-sm overflow-hidden">
-                        <div class="ratio ratio-16x9">
-                            <iframe src="https://www.youtube.com/embed/DDfjkhRuLKA?si=ik_A9beQqziIKpy_" 
-                                    title="Upcoming Events Video" 
-                                    frameborder="0" 
-                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-                                    allowfullscreen
-                                    class="w-100">
-                            </iframe>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="bg-white rounded shadow-sm overflow-hidden">
-                        <div class="ratio ratio-16x9">
-                            <iframe src="https://www.youtube.com/embed/eq7B3EjqYuU?si=ZrPFc7pMlsN_BekL" 
-                                    title="YouTube video player" 
-                                    frameborder="0" 
-                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
-                                    referrerpolicy="strict-origin-when-cross-origin" 
-                                    allowfullscreen 
-                                    class="w-100">
-                            </iframe>
-                        </div>
-                    </div>
-                </div>
+                <?php endforeach; ?>
             </div>
         </div>
     </section>
