@@ -203,26 +203,26 @@ $maintenance_mode = get_setting('maintenance_mode', false);
     
     <!-- Hero Carousel Section -->
     <?php
-        // Safe carousel image loading with full error protection
-        $carousel_imgs = [];
-        try {
-            $carousel_imgs_json = get_setting('hero_carousel_images');
-            if ($carousel_imgs_json) {
-                $decoded = json_decode($carousel_imgs_json, true);
-                if (is_array($decoded)) {
-                    // Filter out empty/null values
-                    $carousel_imgs = array_values(array_filter($decoded, function($v){ return !empty(trim($v)); }));
-                }
-            }
-        } catch (Exception $e) {}
+        // get_setting already decodes JSON type, so it returns an array directly
+        $carousel_imgs = get_setting('hero_carousel_images');
         
-        if (empty($carousel_imgs)) {
+        // Ensure it's a valid, non-empty array of strings
+        if (!is_array($carousel_imgs) || empty($carousel_imgs)) {
             $carousel_imgs = [
                 get_setting('carousel_image_1', 'images/2025_07_11_16_37_IMG_2804.JPG'),
                 get_setting('carousel_image_2', 'images/2025_07_11_16_39_IMG_2805.JPG'),
                 get_setting('carousel_image_3', 'images/2025_07_11_16_40_IMG_2806.JPG')
             ];
-            $carousel_imgs = array_values(array_filter($carousel_imgs, function($v){ return !empty(trim($v)); }));
+        }
+        
+        // Strip any empty/null entries that may have been saved from unfilled form slots
+        $carousel_imgs = array_values(array_filter($carousel_imgs, function($v) {
+            return is_string($v) && trim($v) !== '';
+        }));
+        
+        // Final safety net
+        if (empty($carousel_imgs)) {
+            $carousel_imgs = ['images/2025_07_11_16_37_IMG_2804.JPG'];
         }
         
         $carousel_count = count($carousel_imgs);
@@ -549,10 +549,14 @@ $maintenance_mode = get_setting('maintenance_mode', false);
                     }
                 } catch (Exception $e) {}
 
-                // Sort all videos by created_at DESC
-                usort($all_videos, function($a, $b) {
-                    return strtotime($b['created_at']) - strtotime($a['created_at']);
-                });
+                // Safe sort by created_at DESC — avoid crash if key missing
+                if (!empty($all_videos)) {
+                    foreach ($all_videos as &$v) {
+                        $v['_ts'] = isset($v['created_at']) ? strtotime($v['created_at']) : 0;
+                    }
+                    unset($v);
+                    usort($all_videos, function($a, $b) { return $b['_ts'] - $a['_ts']; });
+                }
 
                 $display_videos = array_slice($all_videos, 0, 3);
                 
