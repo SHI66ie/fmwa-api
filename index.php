@@ -252,11 +252,22 @@ $maintenance_mode = get_setting('maintenance_mode', false);
             inset: 0;
             width: 100%;
             height: 100%;
+            object-fit: contain;
+            object-position: center;
+            transition: transform 6s ease-in-out;
+            z-index: 2;
+        }
+        
+        /* Blurred background fill behind contained image */
+        .hero-slide-bg-blur {
+            position: absolute;
+            inset: -20px;
+            width: calc(100% + 40px);
+            height: calc(100% + 40px);
             object-fit: cover;
             object-position: center;
-            transform: scale(1.08);
-            transition: transform 6s ease-in-out;
-            filter: brightness(0.82);
+            filter: blur(20px) brightness(0.5);
+            z-index: 1;
         }
         
         #heroCarousel .carousel-item.active .hero-slide-bg {
@@ -266,11 +277,12 @@ $maintenance_mode = get_setting('maintenance_mode', false);
         .hero-slide-overlay {
             position: absolute;
             inset: 0;
+            z-index: 3;
             background: linear-gradient(
                 135deg,
-                rgba(1, 58, 4, 0.55) 0%,
-                rgba(0, 0, 0, 0.30) 50%,
-                rgba(1, 58, 4, 0.65) 100%
+                rgba(1, 58, 4, 0.35) 0%,
+                rgba(0, 0, 0, 0.15) 50%,
+                rgba(1, 58, 4, 0.35) 100%
             );
         }
         
@@ -279,6 +291,7 @@ $maintenance_mode = get_setting('maintenance_mode', false);
             bottom: 0;
             left: 0;
             right: 0;
+            z-index: 4;
             padding: 30px 50px 40px;
             background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 100%);
             color: white;
@@ -393,6 +406,9 @@ $maintenance_mode = get_setting('maintenance_mode', false);
             <div class="carousel-inner">
                 <?php foreach ($carousel_imgs as $idx => $img_src): ?>
                 <div class="carousel-item <?php echo $idx === 0 ? 'active' : ''; ?>">
+                    <img src="<?php echo htmlspecialchars($img_src); ?>"
+                         class="hero-slide-bg-blur"
+                         alt="" aria-hidden="true">
                     <img src="<?php echo htmlspecialchars($img_src); ?>"
                          class="hero-slide-bg"
                          alt="FMWA Event Image <?php echo $idx + 1; ?>"
