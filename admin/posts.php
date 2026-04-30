@@ -657,7 +657,6 @@ try {
             document.querySelectorAll('input[name="categories[]"]:checked').forEach(cb => {
                 categories.push(cb.value);
             });
-            formData.set('categories', JSON.stringify(categories));
             
             const postId = document.getElementById('postId').value;
             const method = postId ? 'PUT' : 'POST';
@@ -666,10 +665,12 @@ try {
             // Convert FormData to JSON
             const data = {};
             for (let [key, value] of formData.entries()) {
-                if (key !== 'categories[]') {
+                if (key !== 'categories[]' && key !== 'categories') {
                     data[key] = value;
                 }
             }
+            
+            data['categories'] = categories; // Send as array
             
             // Handle video attachment
             const videoType = document.getElementById('postVideoType').value;

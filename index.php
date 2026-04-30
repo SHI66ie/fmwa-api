@@ -540,21 +540,15 @@ $maintenance_mode = get_setting('maintenance_mode', false);
                     if (isset($pdo)) {
                         $db_videos = [];
                         
-                        // 1. Uploaded videos
+                        // 1. YouTube videos from DB
                         try {
-                            $stmt = $pdo->query("SELECT id, title, file_url as url, mime_type, 'uploaded' as source, created_at FROM media WHERE file_type = 'video' ORDER BY created_at DESC LIMIT 3");
+                            $stmt = $pdo->query("SELECT id, title, video_id as url, 'youtube' as source, created_at FROM youtube_videos ORDER BY created_at DESC LIMIT 6");
                             if ($stmt) { foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) { $db_videos[] = $row; } }
                         } catch (Exception $e) {}
 
-                        // 2. YouTube videos from DB
+                        // 2. Embedded videos
                         try {
-                            $stmt = $pdo->query("SELECT id, title, video_id as url, 'youtube' as source, created_at FROM youtube_videos ORDER BY created_at DESC LIMIT 3");
-                            if ($stmt) { foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) { $db_videos[] = $row; } }
-                        } catch (Exception $e) {}
-
-                        // 3. Embedded videos
-                        try {
-                            $stmt = $pdo->query("SELECT id, title, embed_code as url, 'embed' as source, created_at FROM embed_videos ORDER BY created_at DESC LIMIT 3");
+                            $stmt = $pdo->query("SELECT id, title, embed_code as url, 'embed' as source, created_at FROM embed_videos ORDER BY created_at DESC LIMIT 6");
                             if ($stmt) { foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) { $db_videos[] = $row; } }
                         } catch (Exception $e) {}
 
@@ -565,7 +559,7 @@ $maintenance_mode = get_setting('maintenance_mode', false);
                             }
                             unset($v);
                             usort($db_videos, function($a, $b) { return $b['_ts'] - $a['_ts']; });
-                            $display_videos = array_slice($db_videos, 0, 3);
+                            $display_videos = array_slice($db_videos, 0, 6);
                         }
                     }
                 } catch (Exception $e) {}
