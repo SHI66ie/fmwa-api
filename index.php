@@ -564,34 +564,44 @@ $maintenance_mode = get_setting('maintenance_mode', false);
                     }
                 } catch (Exception $e) {}
 
-                foreach ($display_videos as $vid):
+                <?php 
+                // Ensure we have exactly 6 slots
+                for ($i = 0; $i < 6; $i++): 
+                    $vid = $display_videos[$i] ?? null;
                 ?>
                 <div class="col-md-4">
-                    <div class="bg-white rounded shadow-sm overflow-hidden h-100">
+                    <div class="bg-white rounded shadow-sm overflow-hidden h-100" style="<?php echo !$vid ? 'opacity: 0.3; min-height: 200px; border: 2px dashed #eee;' : ''; ?>">
                         <div class="ratio ratio-16x9 bg-dark">
-                            <?php if ($vid['source'] === 'youtube'): ?>
-                                <iframe src="https://www.youtube.com/embed/<?php echo htmlspecialchars($vid['url']); ?>" 
-                                        title="<?php echo htmlspecialchars($vid['title'] ?? 'YouTube Video'); ?>" 
-                                        frameborder="0" 
-                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
-                                        referrerpolicy="strict-origin-when-cross-origin"
-                                        allowfullscreen
-                                        class="w-100">
-                                </iframe>
-                            <?php elseif ($vid['source'] === 'embed'): ?>
-                                <div class="w-100 h-100 d-flex align-items-center justify-content-center">
-                                    <?php echo $vid['url']; ?>
+                            <?php if ($vid): ?>
+                                <?php if ($vid['source'] === 'youtube'): ?>
+                                    <iframe src="https://www.youtube.com/embed/<?php echo htmlspecialchars($vid['url']); ?>" 
+                                            title="<?php echo htmlspecialchars($vid['title'] ?? 'YouTube Video'); ?>" 
+                                            frameborder="0" 
+                                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                                            referrerpolicy="strict-origin-when-cross-origin"
+                                            allowfullscreen
+                                            class="w-100">
+                                    </iframe>
+                                <?php elseif ($vid['source'] === 'embed'): ?>
+                                    <div class="w-100 h-100 d-flex align-items-center justify-content-center">
+                                        <?php echo $vid['url']; ?>
+                                    </div>
+                                <?php elseif ($vid['source'] === 'uploaded'): ?>
+                                    <video controls class="w-100 h-100" style="object-fit: cover;" preload="metadata">
+                                        <source src="<?php echo htmlspecialchars($vid['url']); ?>" type="<?php echo htmlspecialchars($vid['mime_type'] ?? 'video/mp4'); ?>">
+                                        Your browser does not support the video tag.
+                                    </video>
+                                <?php endif; ?>
+                            <?php else: ?>
+                                <div class="w-100 h-100 d-flex flex-column align-items-center justify-content-center text-secondary">
+                                    <i class="fas fa-video-slash mb-2"></i>
+                                    <small>Empty Video Slot</small>
                                 </div>
-                            <?php elseif ($vid['source'] === 'uploaded'): ?>
-                                <video controls class="w-100 h-100" style="object-fit: cover;" preload="metadata">
-                                    <source src="<?php echo htmlspecialchars($vid['url']); ?>" type="<?php echo htmlspecialchars($vid['mime_type'] ?? 'video/mp4'); ?>">
-                                    Your browser does not support the video tag.
-                                </video>
                             <?php endif; ?>
                         </div>
                     </div>
                 </div>
-                <?php endforeach; ?>
+                <?php endfor; ?>
             </div>
         </div>
     </section>
