@@ -28,7 +28,7 @@ class Post {
         $sql = "SELECT p.*, u.full_name as author_name, u.username as author_username
                 FROM posts p
                 INNER JOIN users u ON p.author_id = u.id
-                WHERE p.status = 'published' AND p.published_at <= NOW()";
+                WHERE p.status = 'published'";
         
         if ($postType) {
             $sql .= " AND p.post_type = :post_type";
@@ -88,7 +88,7 @@ class Post {
         $sql = "SELECT p.*, u.full_name as author_name
                 FROM posts p
                 INNER JOIN users u ON p.author_id = u.id
-                WHERE p.status = 'published' AND p.is_featured = 1 AND p.published_at <= NOW()
+                WHERE p.status = 'published' AND p.is_featured = 1
                 ORDER BY p.published_at DESC
                 LIMIT ?";
         
@@ -108,7 +108,7 @@ class Post {
                 FROM posts p
                 INNER JOIN users u ON p.author_id = u.id
                 INNER JOIN post_categories pc ON p.id = pc.post_id
-                WHERE pc.category_id = ? AND p.status = 'published' AND p.published_at <= NOW()
+                WHERE pc.category_id = ? AND p.status = 'published'
                 ORDER BY p.published_at DESC
                 LIMIT ? OFFSET ?";
         
@@ -128,7 +128,7 @@ class Post {
                 FROM posts p
                 INNER JOIN users u ON p.author_id = u.id
                 WHERE MATCH(p.title, p.content, p.excerpt) AGAINST(? IN NATURAL LANGUAGE MODE)
-                AND p.status = 'published' AND p.published_at <= NOW()
+                AND p.status = 'published'
                 ORDER BY relevance DESC, p.published_at DESC
                 LIMIT ?";
         
@@ -239,7 +239,7 @@ class Post {
                 WHERE pc.category_id IN (
                     SELECT category_id FROM post_categories WHERE post_id = ?
                 )
-                AND p.id != ? AND p.status = 'published' AND p.published_at <= NOW()
+                AND p.id != ? AND p.status = 'published'
                 ORDER BY p.published_at DESC
                 LIMIT ?";
         
