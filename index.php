@@ -564,7 +564,17 @@ $maintenance_mode = get_setting('maintenance_mode', false);
                     }
                 } catch (Exception $e) {}
 
-                <?php 
+                // Helper to extract YouTube ID
+                if (!function_exists('getYouTubeId')) {
+                    function getYouTubeId($url) {
+                        if (strlen($url) <= 11) return $url;
+                        if (preg_match('%(?:youtube(?:-nocookie)?\.com/(?:[^/]+/.+/|(?:v|e(?:mbed)?)/|.*[?&]v=)|youtu\.be/)([^"&?/ ]{11})%i', $url, $match)) {
+                            return $match[1];
+                        }
+                        return $url;
+                    }
+                }
+
                 // Ensure we have exactly 6 slots
                 for ($i = 0; $i < 6; $i++): 
                     $vid = $display_videos[$i] ?? null;
@@ -574,7 +584,7 @@ $maintenance_mode = get_setting('maintenance_mode', false);
                         <div class="ratio ratio-16x9 bg-dark">
                             <?php if ($vid): ?>
                                 <?php if ($vid['source'] === 'youtube'): ?>
-                                    <iframe src="https://www.youtube.com/embed/<?php echo htmlspecialchars($vid['url']); ?>" 
+                                    <iframe src="https://www.youtube.com/embed/<?php echo htmlspecialchars(getYouTubeId($vid['url'])); ?>" 
                                             title="<?php echo htmlspecialchars($vid['title'] ?? 'YouTube Video'); ?>" 
                                             frameborder="0" 
                                             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
