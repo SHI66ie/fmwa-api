@@ -528,83 +528,69 @@ $maintenance_mode = get_setting('maintenance_mode', false);
         <div class="container">
             <div class="row g-4 align-items-stretch">
                 <?php
-                $all_videos = [];
-                // 1. Fetch from media (uploaded videos)
+                // Default: always show these 3 YouTube videos
+                $display_videos = [
+                    ['source' => 'youtube', 'url' => 'bcVwzskL0PI', 'title' => 'Latest Announcements Video'],
+                    ['source' => 'youtube', 'url' => 'DDfjkhRuLKA', 'title' => 'Upcoming Events Video'],
+                    ['source' => 'youtube', 'url' => 'eq7B3EjqYuU', 'title' => 'YouTube video player']
+                ];
+
+                // Try to replace with database videos if available
                 try {
                     if (isset($pdo)) {
-                        $stmt = $pdo->query("SELECT id, title, file_url as url, mime_type, 'uploaded' as source, created_at FROM media WHERE file_type = 'video' ORDER BY created_at DESC LIMIT 3");
-                        if ($stmt) {
-                            foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
-                                $all_videos[] = $row;
+                        $db_videos = [];
+                        
+                        // 1. Uploaded videos
+                        try {
+                            $stmt = $pdo->query("SELECT id, title, file_url as url, mime_type, 'uploaded' as source, created_at FROM media WHERE file_type = 'video' ORDER BY created_at DESC LIMIT 3");
+                            if ($stmt) { foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) { $db_videos[] = $row; } }
+                        } catch (Exception $e) {}
+
+                        // 2. YouTube videos from DB
+                        try {
+                            $stmt = $pdo->query("SELECT id, title, video_id as url, 'youtube' as source, created_at FROM youtube_videos ORDER BY created_at DESC LIMIT 3");
+                            if ($stmt) { foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) { $db_videos[] = $row; } }
+                        } catch (Exception $e) {}
+
+                        // 3. Embedded videos
+                        try {
+                            $stmt = $pdo->query("SELECT id, title, embed_code as url, 'embed' as source, created_at FROM embed_videos ORDER BY created_at DESC LIMIT 3");
+                            if ($stmt) { foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) { $db_videos[] = $row; } }
+                        } catch (Exception $e) {}
+
+                        // Only replace defaults if we actually got results from DB
+                        if (!empty($db_videos)) {
+                            foreach ($db_videos as &$v) {
+                                $v['_ts'] = isset($v['created_at']) ? strtotime($v['created_at']) : 0;
                             }
+                            unset($v);
+                            usort($db_videos, function($a, $b) { return $b['_ts'] - $a['_ts']; });
+                            $display_videos = array_slice($db_videos, 0, 3);
                         }
                     }
                 } catch (Exception $e) {}
-
-                // 2. Fetch from youtube_videos
-                try {
-                    if (isset($pdo)) {
-                        $stmt = $pdo->query("SELECT id, title, video_id as url, 'youtube' as source, created_at FROM youtube_videos ORDER BY created_at DESC LIMIT 3");
-                        if ($stmt) {
-                            foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
-                                $all_videos[] = $row;
-                            }
-                        }
-                    }
-                } catch (Exception $e) {}
-
-                // 3. Fetch from embed_videos
-                try {
-                    if (isset($pdo)) {
-                        $stmt = $pdo->query("SELECT id, title, embed_code as url, 'embed' as source, created_at FROM embed_videos ORDER BY created_at DESC LIMIT 3");
-                        if ($stmt) {
-                            foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
-                                $all_videos[] = $row;
-                            }
-                        }
-                    }
-                } catch (Exception $e) {}
-
-                // Safe sort by created_at DESC — avoid crash if key missing
-                if (!empty($all_videos)) {
-                    foreach ($all_videos as &$v) {
-                        $v['_ts'] = isset($v['created_at']) ? strtotime($v['created_at']) : 0;
-                    }
-                    unset($v);
-                    usort($all_videos, function($a, $b) { return $b['_ts'] - $a['_ts']; });
-                }
-
-                $display_videos = array_slice($all_videos, 0, 3);
-                
-                // Fallback to hardcoded videos if none exist in the database
-                if (empty($display_videos)) {
-                    $display_videos = [
-                        ['source' => 'youtube', 'url' => 'bcVwzskL0PI?si=CDbKSdK6RGx4ZHRj', 'title' => 'Latest Announcements Video'],
-                        ['source' => 'youtube', 'url' => 'DDfjkhRuLKA?si=ik_A9beQqziIKpy_', 'title' => 'Upcoming Events Video'],
-                        ['source' => 'youtube', 'url' => 'eq7B3EjqYuU?si=ZrPFc7pMlsN_BekL', 'title' => 'YouTube video player']
-                    ];
-                }
 
                 foreach ($display_videos as $vid):
                 ?>
                 <div class="col-md-4">
                     <div class="bg-white rounded shadow-sm overflow-hidden h-100">
-                        <div class="ratio ratio-16x9 h-100 bg-dark">
+                        <div class="ratio ratio-16x9 bg-dark">
                             <?php if ($vid['source'] === 'youtube'): ?>
                                 <iframe src="https://www.youtube.com/embed/<?php echo htmlspecialchars($vid['url']); ?>" 
                                         title="<?php echo htmlspecialchars($vid['title'] ?? 'YouTube Video'); ?>" 
                                         frameborder="0" 
-                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                                        referrerpolicy="strict-origin-when-cross-origin"
                                         allowfullscreen
-                                        class="w-100 h-100">
+                                        class="w-100">
                                 </iframe>
                             <?php elseif ($vid['source'] === 'embed'): ?>
                                 <div class="w-100 h-100 d-flex align-items-center justify-content-center">
-                                    <?php echo $vid['url']; /* Raw embed code */ ?>
+                                    <?php echo $vid['url']; ?>
                                 </div>
                             <?php elseif ($vid['source'] === 'uploaded'): ?>
-                                <video controls class="w-100 h-100" style="object-fit: cover;" title="<?php echo htmlspecialchars($vid['title'] ?? 'Uploaded Video'); ?>" preload="metadata">
-                                    <source src="<?php echo htmlspecialchars($vid['url']); ?>" type="<?php echo htmlspecialchars($vid['mime_type']); ?>">
+                                <video controls class="w-100 h-100" style="object-fit: cover;" preload="metadata">
+                                    <source src="<?php echo htmlspecialchars($vid['url']); ?>" type="<?php echo htmlspecialchars($vid['mime_type'] ?? 'video/mp4'); ?>">
                                     Your browser does not support the video tag.
                                 </video>
                             <?php endif; ?>
