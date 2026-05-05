@@ -18,7 +18,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_settings'])) {
         'our_mandate', 'our_vision', 'our_mission', 'maintenance_mode',
         'contact_email', 'contact_phone', 'contact_address', 'contact_hours',
         'social_facebook', 'social_twitter', 'social_instagram', 'social_youtube',
-        'footer_about_text', 'site_name', 'site_description', 'site_logo'
+        'footer_about_text', 'site_name', 'site_description', 'site_logo',
+        'hero_carousel_duration'
     ];
     
     // Explicitly handle image paths if no new image is uploaded
@@ -373,7 +374,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_settings'])) {
                 <div class="col-12">
                     <div class="card">
                         <div class="card-header d-flex justify-content-between align-items-center">
-                            <span><i class="fas fa-images me-2"></i> Hero Carousel</span>
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-images me-2"></i> 
+                                <span>Hero Carousel</span>
+                                <div class="ms-4 d-flex align-items-center" style="font-size: 0.85rem; font-weight: normal;">
+                                    <label class="me-2 mb-0">Slide Duration (ms):</label>
+                                    <input type="number" name="hero_carousel_duration" class="form-control form-control-sm" style="width: 80px;" value="<?php echo htmlspecialchars(get_setting('hero_carousel_duration', '5000')); ?>" placeholder="5000">
+                                </div>
+                            </div>
                             <button type="button" class="btn btn-sm btn-outline-success" onclick="addCarouselImage()">
                                 <i class="fas fa-plus"></i> Add Image
                             </button>
@@ -381,26 +389,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_settings'])) {
                         <div class="card-body">
                             <div class="row" id="carouselImagesContainer">
                                 <?php 
-                                    $c_imgs_json = get_setting('hero_carousel_images');
-                                    $c_imgs = [];
-                                    if ($c_imgs_json) {
-                                        $c_imgs = json_decode($c_imgs_json, true);
-                                    }
-                                    if (empty($c_imgs)) {
-                                        // Migration from old to new
+                                    $c_imgs = get_setting('hero_carousel_images');
+                                    
+                                    if (empty($c_imgs) || !is_array($c_imgs)) {
+                                        // Migration from old to new or fallback to defaults
                                         $c_imgs = [
                                             get_setting('carousel_image_1', 'images/2025_07_11_16_37_IMG_2804.JPG'),
                                             get_setting('carousel_image_2', 'images/2025_07_11_16_39_IMG_2805.JPG'),
                                             get_setting('carousel_image_3', 'images/2025_07_11_16_40_IMG_2806.JPG')
                                         ];
                                     }
+                                    
                                     foreach ($c_imgs as $index => $c_img): 
+                                        if (empty($c_img)) continue;
                                         $c_img_src = (strpos($c_img, 'http') === 0) ? $c_img : '../' . ltrim($c_img, '/');
                                         $input_id = "carousel_image_" . uniqid();
                                 ?>
                                 <div class="col-md-4 mb-3 carousel-item-box">
                                     <div class="d-flex justify-content-between align-items-center mb-2">
-                                        <label class="form-label mb-0">Carousel Image</label>
+                                        <div class="btn-group btn-group-sm">
+                                            <button type="button" class="btn btn-outline-secondary" onclick="moveItem(this, 'up')" title="Move Left">
+                                                <i class="fas fa-arrow-left"></i>
+                                            </button>
+                                            <button type="button" class="btn btn-outline-secondary" onclick="moveItem(this, 'down')" title="Move Right">
+                                                <i class="fas fa-arrow-right"></i>
+                                            </button>
+                                        </div>
                                         <button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('.carousel-item-box').remove()">
                                             <i class="fas fa-trash"></i>
                                         </button>
@@ -800,8 +814,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_settings'])) {
             // Close modal
             mediaModal.hide();
         }
-    </script>
-    <script>
+
         function updatePreview(inputElement) {
             const val = inputElement.value;
             if (!val) return;
@@ -816,12 +829,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_settings'])) {
         }
 
         function addCarouselImage() {
+            console.log("Adding new carousel image slot...");
             const container = document.getElementById('carouselImagesContainer');
+            if (!container) {
+                console.error("Could not find carouselImagesContainer!");
+                return;
+            }
             const uniqueId = 'carousel_img_' + Math.random().toString(36).substr(2, 9);
             const html = `
                 <div class="col-md-4 mb-3 carousel-item-box">
                     <div class="d-flex justify-content-between align-items-center mb-2">
-                        <label class="form-label mb-0">Carousel Image</label>
+                        <div class="btn-group btn-group-sm">
+                            <button type="button" class="btn btn-outline-secondary" onclick="moveItem(this, 'up')" title="Move Left">
+                                <i class="fas fa-arrow-left"></i>
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" onclick="moveItem(this, 'down')" title="Move Right">
+                                <i class="fas fa-arrow-right"></i>
+                            </button>
+                        </div>
                         <button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('.carousel-item-box').remove()">
                             <i class="fas fa-trash"></i>
                         </button>
@@ -838,6 +863,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_settings'])) {
                 </div>
             `;
             container.insertAdjacentHTML('beforeend', html);
+            console.log("Slot added with ID: " + uniqueId);
+        }
+
+        function moveItem(btn, direction) {
+            const item = btn.closest('.carousel-item-box');
+            if (direction === 'up') {
+                const prev = item.previousElementSibling;
+                if (prev) item.parentNode.insertBefore(item, prev);
+            } else {
+                const next = item.nextElementSibling;
+                if (next) item.parentNode.insertBefore(next, item);
+            }
         }
     </script>
 </body>

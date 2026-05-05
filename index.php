@@ -391,7 +391,8 @@ $maintenance_mode = get_setting('maintenance_mode', false);
     </style>
     
     <div class="hero-carousel-wrapper">
-        <div id="heroCarousel" class="carousel carousel-fade slide" data-bs-ride="carousel" data-bs-interval="5000">
+        <?php $duration = get_setting('hero_carousel_duration', '5000'); ?>
+        <div id="heroCarousel" class="carousel carousel-fade slide" data-bs-ride="carousel" data-bs-interval="<?php echo (int)$duration; ?>">
             <!-- Indicators -->
             <?php if ($carousel_count > 1): ?>
             <div class="carousel-indicators">
