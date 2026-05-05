@@ -675,16 +675,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_settings'])) {
         }
 
         function selectMedia(url) {
-            document.getElementById(targetInputId).value = url;
-            // Best effort preview update
-            const previews = document.querySelectorAll('img');
-            for(let img of previews) {
-                if (img.src.includes(url.split('/').pop())) {
-                     // likely found the preview, but better to refresh the whole page or use IDs
-                }
+            const input = document.getElementById(targetInputId);
+            if (input) {
+                input.value = url;
+                // Trigger change event to update preview
+                updatePreview(input);
             }
             mediaModal.hide();
-            alert("Media selected! Don't forget to click 'Save All Dynamic Content' to apply changes.");
+            // Show a subtle toast or message instead of a blocking alert if possible, 
+            // but for now keeping it consistent.
+            console.log("Media selected: " + url);
         }
         
         async function testMediaConnection() {
@@ -804,9 +804,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['save_settings'])) {
     <script>
         function updatePreview(inputElement) {
             const val = inputElement.value;
+            if (!val) return;
+            
             const src = (val.indexOf('http') === 0) ? val : '../' + val.replace(/^\/+/, '');
-            const img = inputElement.closest('.carousel-item-box').querySelector('img');
-            if(img) img.src = src;
+            const container = inputElement.closest('.carousel-item-box') || inputElement.closest('.card-body') || inputElement.parentElement;
+            const img = container.querySelector('img');
+            if(img) {
+                img.src = src;
+                img.classList.remove('d-none');
+            }
         }
 
         function addCarouselImage() {
