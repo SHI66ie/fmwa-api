@@ -496,8 +496,11 @@ $perm_sec_desc = get_setting('perm_sec_description', 'Providing administrative e
             <div class="footer-bottom border-top border-secondary pt-4 mt-4">
                 <div class="row align-items-center">
                     <div class="col-md-6">
-                        <p class="text-muted mb-0">
-                            © 2025 Federal Ministry of Women Affairs. All Rights Reserved.
+                        <p class="text-muted mb-1">
+                            &copy; <?php echo date('Y'); ?> Federal Ministry of Women Affairs. All Rights Reserved.
+                        </p>
+                        <p class="text-muted mb-0 small">
+                            Developed by <a href="https://www.linkedin.com/in/yusuf-barkido-shibkau-4b975b194/" target="_blank" rel="noopener noreferrer" class="text-warning text-decoration-none">Yusuf Barkido Shibkau</a>
                         </p>
                     </div>
                     <div class="col-md-6 text-md-end">
