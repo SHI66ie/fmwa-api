@@ -23,3 +23,48 @@ include '../components/header.php';
         </div>
     </div>
 </section>
+
+<!-- Department Content -->
+<section class="department-content">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8">
+                <!-- Main Content -->
+                <div class="card shadow-sm mb-4">
+                    <div class="card-body">
+                        <h2 class="h4 mb-3">About the Department</h2>
+                        <p>Promoting gender equality and mainstreaming gender perspectives in policies, programs, and development initiatives.</p>
+                        
+                        <h3 class="h5 mt-4 mb-3">Our Objectives</h3>
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item border-0 px-0">
+                                <i class="fas fa-check-circle text-success me-2"></i>
+                                Mainstream gender perspectives in all government policies
+                            </li>
+                            <li class="list-group-item border-0 px-0">
+                                <i class="fas fa-check-circle text-success me-2"></i>
+                                Promote equal opportunities for men and women
+                            </li>
+                            <li class="list-group-item border-0 px-0">
+                                <i class="fas fa-check-circle text-success me-2"></i>
+                                Address gender-based discrimination and violence
+                            </li>
+                            <li class="list-group-item border-0 px-0">
+                                <i class="fas fa-check-circle text-success me-2"></i>
+                                Strengthen gender-responsive budgeting and planning
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <!-- Sidebar content would go here -->
+            </div>
+        </div>
+    </div>
+</section>
+
+<?php
+// Include footer
+include '../components/footer.php';
+?>
