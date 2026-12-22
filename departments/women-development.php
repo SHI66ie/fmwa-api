@@ -1,4 +1,7 @@
 <?php
+// Bootstrap: load config and helpers so get_setting() and DB are available
+require_once __DIR__ . '/../config.php';
+require_once __DIR__ . '/../includes/helpers.php';
 // Page configuration
 $page_title = "Women Development Department - Federal Ministry of Women Affairs";
 $department_name = "Women Development";
