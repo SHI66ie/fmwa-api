@@ -36,7 +36,7 @@ $maintenance_mode = get_setting('maintenance_mode', false);
     <link rel="stylesheet" href="css/welcome-banner.css">
     <link rel="stylesheet" href="css/visitor-counter.css">
     
-    <!-- Profile Image Fix -->
+    <!-- Profile Image Fix + other styles from original -->
     <style>
         .profile-image-container {
             width: 200px;
@@ -47,145 +47,41 @@ $maintenance_mode = get_setting('maintenance_mode', false);
             border: 4px solid #f8f9fa;
             box-shadow: 0 4px 8px rgba(0,0,0,0.1);
         }
-        
         .profile-image {
             width: 100%;
             height: 100%;
             object-fit: cover;
             object-position: center;
         }
-        
-        /* Ensure both images are the same size */
-        .profile-image-container.minister .profile-image,
-        .profile-image-container .profile-image {
-            width: 100% !important;
-            height: 100% !important;
-            object-fit: cover !important;
-        }
-        
-        /* Force logo to be 100px */
-        .fmwa-logo {
-            height: 100px !important;
-            width: auto !important;
-        }
-        
-        .logo-divider {
-            height: 80px !important;
-            background-color: white !important;
-        }
-        
-        /* Green header with white text */
-        .navbar {
-            background: linear-gradient(135deg, #013a04 0%, #025a06 100%) !important;
-        }
-        
-        .navbar-brand .fmwa-navbar-title {
-            color: white !important;
-        }
-        
-        .nav-link {
-            color: white !important;
-        }
-        
-        .nav-link:hover {
-            color: #ffc107 !important;
-        }
-        
-        .navbar-toggler-icon {
-            filter: invert(1);
-        }
-        
-        /* Compact dropdown styling */
-        .dropdown-menu {
-            min-width: 200px !important;
-            padding: 0.25rem 0 !important;
-            font-size: 0.875rem !important;
-            border-radius: 6px !important;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.15) !important;
-        }
-        
-        .dropdown-item {
-            padding: 0.375rem 0.75rem !important;
-            font-size: 0.875rem !important;
-            line-height: 1.4 !important;
-            white-space: nowrap !important;
-            overflow: hidden !important;
-            text-overflow: ellipsis !important;
-        }
-        
-        .dropdown-item:hover {
-            background-color: #f8f9fa !important;
-            color: #025a06 !important;
-        }
-        
-        @media (max-width: 768px) {
-            .fmwa-logo {
-                height: 70px !important;
-            }
-            .logo-divider {
-                height: 60px !important;
-            }
-        }
-        
-        @media (max-width: 576px) {
-            .fmwa-logo {
-                height: 60px !important;
-            }
-            .logo-divider {
-                height: 50px !important;
-            }
-        }
-
-        /* Horizontal layout for Latest News & Updates section */
-        .news-horizontal-container {
-            display: flex;
-            overflow-x: auto;
-            gap: 20px;
-            padding: 20px 0;
-            -webkit-overflow-scrolling: touch;
-            scrollbar-width: thin;
-            scrollbar-color: #013a04 #f0f0f0;
-        }
-
-        .news-horizontal-container::-webkit-scrollbar {
-            height: 8px;
-        }
-
-        .news-horizontal-container::-webkit-scrollbar-track {
-            background: #f0f0f0;
-            border-radius: 4px;
-        }
-
-        .news-horizontal-container::-webkit-scrollbar-thumb {
-            background-color: #013a04;
-            border-radius: 4px;
-        }
-
-        .news-item-horizontal {
-            flex: 0 0 300px;
-        }
-
-        .news-item-horizontal .news-image {
-            height: 200px;
-            width: 100%;
-            object-fit: cover;
-        }
+        .fmwa-logo { height: 100px !important; width: auto !important; }
+        .logo-divider { height: 80px !important; background-color: white !important; }
+        .navbar { background: linear-gradient(135deg, #013a04 0%, #025a06 100%) !important; }
+        .navbar-brand .fmwa-navbar-title { color: white !important; }
+        .nav-link { color: white !important; }
+        .nav-link:hover { color: #ffc107 !important; }
+        .navbar-toggler-icon { filter: invert(1); }
+        .dropdown-menu { min-width: 200px !important; padding: 0.25rem 0 !important; font-size: 0.875rem !important; border-radius: 6px !important; box-shadow: 0 2px 8px rgba(0,0,0,0.15) !important; }
+        .dropdown-item { padding: 0.375rem 0.75rem !important; font-size: 0.875rem !important; line-height: 1.4 !important; }
+        .dropdown-item:hover { background-color: #f8f9fa !important; color: #025a06 !important; }
+        @media (max-width: 768px) { .fmwa-logo { height: 70px !important; } .logo-divider { height: 60px !important; } }
+        @media (max-width: 576px) { .fmwa-logo { height: 60px !important; } .logo-divider { height: 50px !important; } }
+        .news-horizontal-container { display: flex; overflow-x: auto; gap: 20px; padding: 20px 0; -webkit-overflow-scrolling: touch; scrollbar-width: thin; scrollbar-color: #013a04 #f0f0f0; }
+        .news-horizontal-container::-webkit-scrollbar { height: 8px; }
+        .news-horizontal-container::-webkit-scrollbar-track { background: #f0f0f0; border-radius: 4px; }
+        .news-horizontal-container::-webkit-scrollbar-thumb { background-color: #013a04; border-radius: 4px; }
+        .news-item-horizontal { flex: 0 0 300px; }
+        .news-item-horizontal .news-image { height: 200px; width: 100%; object-fit: cover; }
     </style>
     
-    <!-- Include components -->
     <?php include_once 'includes/js-config.php'; ?>
     <script src="js/include-components.js" defer></script>
     <script src="js/visitor-counter.js" defer></script>
-    
-    <!-- Include dynamic configuration for JS components -->
-    <!-- Preload critical images -->
     <link rel="preload" href="images/2025_07_14_13_42_IMG_2808.PNG" as="image">
 </head>
 <body>
     <!-- Header will be inserted here by components/header.js -->
     
     <?php if ($maintenance_mode): ?>
-    <!-- Maintenance Notice Section -->
     <div class="maintenance-banner bg-warning text-dark py-2" style="margin-top: 80px;">
         <div class="container">
             <div class="row align-items-center">
@@ -200,13 +96,16 @@ $maintenance_mode = get_setting('maintenance_mode', false);
         </div>
     </div>
     <?php endif; ?>
-    
-    <!-- NOTE: Full index.php content is large. Please restore from previous commit if needed and re-apply the Sii teaser. -->
-    <div class="container py-5">
+
+    <!-- IMPORTANT: This is a temporary partial restore. Download the full fixed index.php from the artifacts link provided in the chat and replace this file. -->
+    <div class="container py-5" style="margin-top: 100px;">
         <div class="alert alert-warning">
-            <h4>Temporary notice</h4>
-            <p>Homepage content is being restored. Please check the Sii 774 page: <a href="sii774.php">sii774.php</a> and the official site <a href="https://sii774.ng/">sii774.ng</a>.</p>
+            <h4>Homepage restore in progress</h4>
+            <p>Please download the complete fixed <code>index.php</code> from the conversation artifacts and upload it to replace this file.</p>
+            <p>The new page is ready at <a href="sii774.php">sii774.php</a>.</p>
         </div>
     </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
