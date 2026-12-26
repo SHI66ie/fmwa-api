@@ -423,7 +423,7 @@ $user = $auth->getCurrentUser();
         }
         
         function editCategory(id) {
-            const category = categories.find(c => c.id === id);
+            const category = categories.find(c => c.id == id);
             if (!category) return;
             
             document.getElementById('categoryId').value = category.id;

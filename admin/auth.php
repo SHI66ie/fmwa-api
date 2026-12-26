@@ -138,10 +138,28 @@ class Auth {
     }
     
     /**
-     * Require login - redirect if not authenticated
+     * Require login - redirect if not authenticated, or return 401 JSON for API requests
      */
     public function requireLogin() {
         if (!$this->isLoggedIn()) {
+            $scriptName = $_SERVER['SCRIPT_NAME'] ?? '';
+            $requestUri = $_SERVER['REQUEST_URI'] ?? '';
+            $accept = $_SERVER['HTTP_ACCEPT'] ?? '';
+            $isApi = (strpos($scriptName, '/api/') !== false)
+                || (strpos($requestUri, '/api/') !== false)
+                || (strpos($accept, 'application/json') !== false);
+
+            if ($isApi) {
+                http_response_code(401);
+                header('Content-Type: application/json');
+                echo json_encode([
+                    'success' => false,
+                    'message' => 'Authentication required. Please log in again.',
+                    'error_type' => 'auth'
+                ]);
+                exit;
+            }
+
             header('Location: login.php');
             exit;
         }

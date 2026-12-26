@@ -16,6 +16,7 @@ $pageCategories['Main Pages'] = [
     'about.php' => ['name' => 'About Us', 'icon' => 'fa-info-circle', 'description' => 'Ministry information'],
     'mandate.php' => ['name' => 'Mandate', 'icon' => 'fa-file-alt', 'description' => 'Ministry mandate'],
     'organogram.php' => ['name' => 'Organogram', 'icon' => 'fa-sitemap', 'description' => 'Organizational structure'],
+    'sii774.php' => ['name' => 'Sii 774 Grants for Women', 'icon' => 'fa-hand-holding-heart', 'description' => 'Social Impact Intervention 774 program page'],
 ];
 
 // Departments
@@ -430,7 +431,7 @@ if (is_dir($includesDir)) {
             <div class="tab-navigation">
                 <?php $first = true; foreach ($pageCategories as $category => $pages): ?>
                     <?php if (!empty($pages)): ?>
-                        <button class="tab-btn <?php echo $first ? 'active' : ''; ?>" onclick="showCategory('<?php echo strtolower(str_replace(' ', '-', $category)); ?>')">
+                        <button class="tab-btn <?php echo $first ? 'active' : ''; ?>" onclick="showCategory('<?php echo strtolower(str_replace(' ', '-', $category)); ?>', this)">
                             <?php echo $category; ?> (<?php echo count($pages); ?>)
                         </button>
                         <?php $first = false; ?>
@@ -1066,7 +1067,7 @@ if (is_dir($includesDir)) {
             document.querySelector('.tab-navigation').style.display = 'none';
             document.querySelector('.search-box').style.display = 'none';
             
-            fetch(`/api/page.php?path=${encodeURIComponent(path)}`)
+            fetch(`api/page.php?path=${encodeURIComponent(path)}`)
                 .then(response => response.text())
                 .then(text => {
                     let data;
@@ -1132,12 +1133,21 @@ if (is_dir($includesDir)) {
             formData.append('path', currentPage);
             formData.append('content', content);
             
-            fetch('/api/page.php', {
+            fetch('api/page.php', {
                 method: 'POST',
                 body: formData
             })
-            .then(response => response.json())
-            .then(data => {
+            .then(response => response.text())
+            .then(text => {
+                let data;
+                try {
+                    data = JSON.parse(text);
+                } catch (e) {
+                    console.error('Failed to parse save page API response:', e, text);
+                    showError('Failed to save page: unexpected server response');
+                    updateStatus('Save failed');
+                    return;
+                }
                 if (data.success) {
                     originalContent = content;
                     showSuccess('Page saved successfully');
@@ -1198,16 +1208,16 @@ if (is_dir($includesDir)) {
             currentPage = '';
         }
         
-        function showCategory(categoryId) {
+        function showCategory(categoryId, btnEl) {
             document.querySelectorAll('.tab-btn').forEach(btn => {
                 btn.classList.remove('active');
             });
-            const eventTarget = event && event.currentTarget;
+            const eventTarget = btnEl || (typeof event !== 'undefined' && event && event.currentTarget);
             if (eventTarget) {
                 eventTarget.classList.add('active');
             } else {
                 const activeBtn = Array.from(document.querySelectorAll('.tab-btn')).find(btn => 
-                    btn.getAttribute('onclick') === `showCategory('${categoryId}')`
+                    (btn.getAttribute('onclick') || '').indexOf(`showCategory('${categoryId}'`) !== -1
                 );
                 if (activeBtn) activeBtn.classList.add('active');
             }

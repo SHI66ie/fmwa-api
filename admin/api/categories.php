@@ -133,21 +133,25 @@ function handleUpdateCategory() {
     // Generate new slug
     $slug = generateSlug($name);
     
+    // Verify category exists
+    $checkStmt = $pdo->prepare("SELECT id FROM categories WHERE id = ?");
+    $checkStmt->execute([$id]);
+    if (!$checkStmt->fetch()) {
+        echo json_encode(['success' => false, 'message' => 'Category not found']);
+        return;
+    }
+
     // Update category
     $stmt = $pdo->prepare("UPDATE categories SET name = ?, slug = ?, description = ?, status = ?, updated_at = NOW() WHERE id = ?");
     $stmt->execute([$name, $slug, $description, $status, $id]);
     
-    if ($stmt->rowCount() > 0) {
-        echo json_encode(['success' => true, 'message' => 'Category updated successfully']);
-    } else {
-        echo json_encode(['success' => false, 'message' => 'Category not found or no changes made']);
-    }
+    echo json_encode(['success' => true, 'message' => 'Category updated successfully']);
 }
 
 function handleDeleteCategory() {
-    global $pdo;
+    global $pdo, $input;
     
-    $id = $_GET['id'] ?? null;
+    $id = $input['id'] ?? $_GET['id'] ?? null;
     
     if (!$id) {
         echo json_encode(['success' => false, 'message' => 'Category ID required']);

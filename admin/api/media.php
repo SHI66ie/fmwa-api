@@ -105,8 +105,8 @@ try {
 function handleGetMedia() {
     global $pdo;
     
-    $page = $_GET['page'] ?? 1;
-    $limit = $_GET['limit'] ?? 20;
+    $page = max(1, (int)($_GET['page'] ?? 1));
+    $limit = max(1, min(100, (int)($_GET['limit'] ?? 20)));
     $search = $_GET['search'] ?? '';
     
     $offset = ($page - 1) * $limit;
@@ -123,12 +123,10 @@ function handleGetMedia() {
     $countSql = "SELECT COUNT(*) as total FROM media $whereClause";
     $stmt = $pdo->prepare($countSql);
     $stmt->execute($params);
-    $total = $stmt->fetch()['total'];
+    $total = (int)$stmt->fetch()['total'];
     
-    // Get media files
-    $sql = "SELECT * FROM media $whereClause ORDER BY created_at DESC LIMIT ? OFFSET ?";
-    $params[] = $limit;
-    $params[] = $offset;
+    // Get media files (LIMIT/OFFSET as integers for native MySQL prepared statements)
+    $sql = "SELECT * FROM media $whereClause ORDER BY created_at DESC LIMIT $limit OFFSET $offset";
     
     $stmt = $pdo->prepare($sql);
     $stmt->execute($params);
@@ -138,10 +136,10 @@ function handleGetMedia() {
         'success' => true,
         'data' => $media,
         'pagination' => [
-            'page' => (int)$page,
-            'limit' => (int)$limit,
-            'total' => (int)$total,
-            'pages' => ceil($total / $limit)
+            'page' => $page,
+            'limit' => $limit,
+            'total' => $total,
+            'pages' => $limit > 0 ? (int)ceil($total / $limit) : 1
         ]
     ]);
 }
@@ -418,14 +416,17 @@ function handleUpdateMedia() {
     $alt_text = $input['alt_text'] ?? '';
     $caption = $input['caption'] ?? '';
     
+    $checkStmt = $pdo->prepare("SELECT id FROM media WHERE id = ?");
+    $checkStmt->execute([$id]);
+    if (!$checkStmt->fetch()) {
+        echo json_encode(['success' => false, 'message' => 'Media not found']);
+        return;
+    }
+
     $stmt = $pdo->prepare("UPDATE media SET title = ?, alt_text = ?, caption = ?, updated_at = NOW() WHERE id = ?");
     $stmt->execute([$title, $alt_text, $caption, $id]);
     
-    if ($stmt->rowCount() > 0) {
-        echo json_encode(['success' => true, 'message' => 'Media updated successfully']);
-    } else {
-        echo json_encode(['success' => false, 'message' => 'Media not found or no changes made']);
-    }
+    echo json_encode(['success' => true, 'message' => 'Media updated successfully']);
 }
 
 function handleDeleteMedia() {

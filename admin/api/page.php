@@ -66,15 +66,25 @@ function handleGetPage() {
 function handleSavePage() {
     global $auth, $pdo;
     
-    $inputRaw = file_get_contents('php://input');
-    $input = json_decode($inputRaw, true);
-    if (!is_array($input)) {
-        echo json_encode(['success' => false, 'message' => 'Invalid JSON input']);
-        return;
+    // Prefer standard POST fields (FormData) so hosting environments that
+    // interfere with raw JSON bodies still work reliably.
+    $path = $_POST['path'] ?? '';
+    $content = $_POST['content'] ?? '';
+
+    if ($path === '' || $content === '') {
+        $inputRaw = file_get_contents('php://input');
+        if ($inputRaw !== '' && $inputRaw !== false) {
+            $input = json_decode($inputRaw, true);
+            if (is_array($input)) {
+                if ($path === '' && isset($input['path'])) {
+                    $path = $input['path'];
+                }
+                if ($content === '' && isset($input['content'])) {
+                    $content = $input['content'];
+                }
+            }
+        }
     }
-    
-    $path = $input['path'] ?? '';
-    $content = $input['content'] ?? '';
     
     if ($path === '' || $content === '') {
         echo json_encode(['success' => false, 'message' => 'Path and content are required']);
@@ -88,6 +98,16 @@ function handleSavePage() {
     }
     
     $fullPath = rtrim(PAGE_BASE_DIR, '/\\') . '/' . $path;
+
+    if (!file_exists($fullPath)) {
+        echo json_encode(['success' => false, 'message' => 'Target file does not exist on server: ' . $path]);
+        return;
+    }
+
+    if (!is_writable($fullPath)) {
+        echo json_encode(['success' => false, 'message' => 'Target file is not writable on server: ' . $path]);
+        return;
+    }
     
     // Create backup before saving
     if (file_exists($fullPath)) {
@@ -123,7 +143,7 @@ function getAvailablePages() {
     $base = rtrim(PAGE_BASE_DIR, '/\\') . '/';
     
     // Main pages
-    $mainPages = ['index.php', 'about.php', 'mandate.php', 'organogram.php'];
+    $mainPages = ['index.php', 'about.php', 'mandate.php', 'organogram.php', 'sii774.php'];
     foreach ($mainPages as $page) {
         if (file_exists($base . $page)) {
             $pages[] = $page;

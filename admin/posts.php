@@ -435,7 +435,7 @@ try {
         });
         
         function loadPosts() {
-            fetch('/admin/api/posts.php')
+            fetch('api/posts.php')
                 .then(response => response.text())
                 .then(text => {
                     let data;
@@ -518,7 +518,7 @@ try {
                                     </small>
                                     ${post.categories ? `
                                         <small class="text-muted">
-                                            <i class="fas fa-tags me-1"></i>${post.categories}
+                                            <i class="fas fa-tags me-1"></i>${escapeHtml(Array.isArray(post.categories) ? post.categories.map(c => c.name || c).join(', ') : String(post.categories))}
                                         </small>
                                     ` : ''}
                                 </div>
@@ -585,7 +585,7 @@ try {
         }
         
         function editPost(id) {
-            fetch(`/admin/api/posts.php?id=${id}`)
+            fetch(`api/posts.php?id=${id}`)
                 .then(response => response.json())
                 .then(data => {
                     if (data.success) {
@@ -603,9 +603,12 @@ try {
                             document.getElementById('postContent').value = post.content || '';
                         }
                         
-                        // Set categories
+                        // Set categories (support both category_ids and categories array)
+                        const catIds = Array.isArray(post.category_ids)
+                            ? post.category_ids.map(Number)
+                            : (Array.isArray(post.categories) ? post.categories.map(c => Number(c.id || c)) : []);
                         document.querySelectorAll('input[name="categories[]"]').forEach(cb => {
-                            cb.checked = post.category_ids && post.category_ids.includes(parseInt(cb.value));
+                            cb.checked = catIds.includes(Number(cb.value));
                         });
                         
                         document.getElementById('postModalTitle').textContent = 'Edit Post';
@@ -659,7 +662,7 @@ try {
             
             const postId = document.getElementById('postId').value;
             const method = postId ? 'PUT' : 'POST';
-            const url = '/admin/api/posts.php';
+            const url = 'api/posts.php';
             
             // Convert FormData to JSON
             const data = {};
@@ -712,7 +715,7 @@ try {
                 return;
             }
             
-            fetch('/admin/api/posts.php', {
+            fetch('api/posts.php', {
                 method: 'DELETE',
                 headers: {
                     'Content-Type': 'application/json',
@@ -740,7 +743,7 @@ try {
             }
             
             // First fetch the post data to ensure we send everything back
-            fetch(`/admin/api/posts.php?id=${id}`)
+            fetch(`api/posts.php?id=${id}`)
                 .then(response => response.json())
                 .then(data => {
                     if (data.success) {
@@ -750,7 +753,7 @@ try {
                         // Clean up categories
                         post.categories = post.categories ? post.categories.map(c => c.id || c) : [];
                         
-                        fetch('/admin/api/posts.php', {
+                        fetch('api/posts.php', {
                             method: 'PUT',
                             headers: {
                                 'Content-Type': 'application/json',

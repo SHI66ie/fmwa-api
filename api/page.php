@@ -159,7 +159,7 @@ function getAvailablePages() {
     $pages = [];
     
     // Main pages
-    $mainPages = ['index.php', 'about.php', 'mandate.php', 'organogram.php'];
+    $mainPages = ['index.php', 'about.php', 'mandate.php', 'organogram.php', 'sii774.php'];
     foreach ($mainPages as $page) {
         if (file_exists('../' . $page)) {
             $pages[] = $page;

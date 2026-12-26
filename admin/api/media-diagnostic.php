@@ -124,9 +124,8 @@ try {
         if (mkdir($uploadDir, 0755, true)) {
             $fixes[] = 'Created upload directory';
             $diagnostics['upload_directory']['status'] = 'created';
-        }
-    } else {
-        throw new Exception('Cannot create upload directory');
+        } else {
+            throw new Exception('Cannot create upload directory');
         }
     } else {
         $diagnostics['upload_directory'] = [

@@ -58,7 +58,10 @@ function handleGetPosts() {
             // Get categories
             $stmt = $pdo->prepare("SELECT c.* FROM categories c JOIN post_categories pc ON c.id = pc.category_id WHERE pc.post_id = ?");
             $stmt->execute([$id]);
-            $post['categories'] = $stmt->fetchAll(PDO::FETCH_ASSOC);
+            $categories = $stmt->fetchAll(PDO::FETCH_ASSOC);
+            $post['categories'] = $categories;
+            $post['category_ids'] = array_map('intval', array_column($categories, 'id'));
+            $post['category_names'] = implode(', ', array_column($categories, 'name'));
             
             echo json_encode(['success' => true, 'data' => $post]);
         } else {
@@ -66,8 +69,8 @@ function handleGetPosts() {
         }
     } else {
         // Get all posts with pagination
-        $page = $_GET['page'] ?? 1;
-        $limit = $_GET['limit'] ?? 20;
+        $page = max(1, (int)($_GET['page'] ?? 1));
+        $limit = max(1, min(100, (int)($_GET['limit'] ?? 20)));
         $status = $_GET['status'] ?? '';
         $search = $_GET['search'] ?? '';
         
@@ -91,25 +94,46 @@ function handleGetPosts() {
         $countSql = "SELECT COUNT(*) as total FROM posts p $whereClause";
         $stmt = $pdo->prepare($countSql);
         $stmt->execute($params);
-        $total = $stmt->fetch()['total'];
+        $total = (int)$stmt->fetch()['total'];
         
-        // Get posts
-        $sql = "SELECT p.*, u.username as author_name FROM posts p LEFT JOIN users u ON p.author_id = u.id $whereClause ORDER BY p.created_at DESC LIMIT ? OFFSET ?";
-        $params[] = $limit;
-        $params[] = $offset;
+        // Get posts (LIMIT/OFFSET as integers for native MySQL prepared statements)
+        $sql = "SELECT p.*, u.username as author_name FROM posts p LEFT JOIN users u ON p.author_id = u.id $whereClause ORDER BY p.created_at DESC LIMIT $limit OFFSET $offset";
         
         $stmt = $pdo->prepare($sql);
         $stmt->execute($params);
         $posts = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        // Attach category_ids and category_names for filtering and display
+        if (!empty($posts)) {
+            $postIds = array_column($posts, 'id');
+            $placeholders = implode(',', array_fill(0, count($postIds), '?'));
+            $catStmt = $pdo->prepare("SELECT pc.post_id, c.id, c.name FROM post_categories pc JOIN categories c ON c.id = pc.category_id WHERE pc.post_id IN ($placeholders)");
+            $catStmt->execute($postIds);
+            $catRows = $catStmt->fetchAll(PDO::FETCH_ASSOC);
+
+            $catsByPost = [];
+            foreach ($catRows as $row) {
+                $pid = (int)$row['post_id'];
+                $catsByPost[$pid][] = $row;
+            }
+
+            foreach ($posts as &$p) {
+                $pid = (int)$p['id'];
+                $rows = $catsByPost[$pid] ?? [];
+                $p['category_ids'] = array_map('intval', array_column($rows, 'id'));
+                $p['categories'] = implode(', ', array_column($rows, 'name'));
+            }
+            unset($p);
+        }
         
         echo json_encode([
             'success' => true,
             'data' => $posts,
             'pagination' => [
-                'page' => (int)$page,
-                'limit' => (int)$limit,
-                'total' => (int)$total,
-                'pages' => ceil($total / $limit)
+                'page' => $page,
+                'limit' => $limit,
+                'total' => $total,
+                'pages' => $limit > 0 ? (int)ceil($total / $limit) : 1
             ]
         ]);
     }
@@ -191,10 +215,13 @@ function handleUpdatePost() {
     // Generate new slug if title changed
     $slug = generateSlug($title);
     
-    // Determine published_at based on status so public queries can filter correctly
+    // Preserve existing published_at when already published
+    $existingStmt = $pdo->prepare("SELECT published_at FROM posts WHERE id = ?");
+    $existingStmt->execute([$id]);
+    $existingPost = $existingStmt->fetch(PDO::FETCH_ASSOC);
     $publishedAt = null;
     if ($status === 'published') {
-        $publishedAt = date('Y-m-d H:i:s');
+        $publishedAt = !empty($existingPost['published_at']) ? $existingPost['published_at'] : date('Y-m-d H:i:s');
     }
     
     // Update post
